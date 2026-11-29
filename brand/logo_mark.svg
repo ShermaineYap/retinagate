@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="fundus" cx="44%" cy="46%" r="62%">
+      <stop offset="0" stop-color="#f6b26b"/>
+      <stop offset="0.65" stop-color="#d9672f"/>
+      <stop offset="1" stop-color="#8f2f17"/>
+    </radialGradient>
+    <radialGradient id="disc" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="1" stop-color="#f7c873"/>
+    </radialGradient>
+    <clipPath id="eye"><circle cx="256" cy="256" r="176"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0d2633"/>
+  <circle cx="256" cy="256" r="176" fill="url(#fundus)"/>
+  <g clip-path="url(#eye)" fill="none" stroke="#7a1e10" stroke-linecap="round" opacity="0.75">
+    <path d="M168 232 C 230 160, 320 150, 430 120" stroke-width="7"/>
+    <path d="M168 248 C 240 300, 330 330, 430 380" stroke-width="7"/>
+    <path d="M168 236 C 200 150, 230 110, 250 60" stroke-width="5"/>
+    <path d="M168 246 C 200 340, 220 400, 236 460" stroke-width="5"/>
+  </g>
+  <circle cx="164" cy="240" r="30" fill="url(#disc)"/>
+  <!-- the gate -->
+  <path d="M236 408 V 214 a 56 56 0 0 1 112 0 V 408" fill="none" stroke="#0d2633" stroke-width="46" stroke-linecap="round"/>
+  <path d="M236 408 V 214 a 56 56 0 0 1 112 0 V 408" fill="none" stroke="#45d6bb" stroke-width="26" stroke-linecap="round"/>
+</svg>

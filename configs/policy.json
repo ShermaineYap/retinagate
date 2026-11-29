@@ -1,0 +1,13 @@
+{
+  "_comment": "Targets used to set thresholds on the DDR validation split. Fixed before any test set was scored.",
+  "candidate_backbones": ["effb0_448", "convnext_tiny_384", "dinov2s_224"],
+  "baseline": "handcrafted",
+  "C_grid": [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0],
+  "gate_specificity_target": 0.95,
+  "binary_sensitivity_target": 0.90,
+  "no_refer_sensitivity_target": 0.97,
+  "refer_specificity_target": 0.95,
+  "mlp_seeds": [0, 1, 2],
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 0
+}
