@@ -28,10 +28,15 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0, help="debug: first N rows only")
+    ap.add_argument("--dataset", default="", help="only this dataset; saves <backbone>__<dataset>.npz")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
     man = pd.read_csv(args.manifest)
+    if args.dataset:
+        man = man[man.dataset == args.dataset].reset_index(drop=True)
+    else:  # the original four-dataset feature file
+        man = man[man.dataset.isin(["ddr", "aptos", "idrid"])].reset_index(drop=True)
     if args.limit:
         man = man.head(args.limit)
     if args.backbone == "handcrafted":
@@ -53,7 +58,8 @@ def main() -> None:
                   flush=True)
     X = np.concatenate(feats)
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(Path(args.out) / f"{args.backbone}.npz", X=X,
+    np.savez_compressed(Path(args.out) / (f"{args.backbone}__{args.dataset}.npz" if args.dataset
+                                         else f"{args.backbone}.npz"), X=X,
                         image_id=np.asarray(man["image_id"].astype(str).tolist(), dtype=str),
                         dataset=np.asarray(man["dataset"].tolist(), dtype=str))
     print("saved", X.shape, f"{(time.time()-t0)/60:.1f} min")

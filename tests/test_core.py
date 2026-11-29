@@ -87,3 +87,16 @@ def test_ece_zero_for_perfect_calibration():
     p = np.repeat([0.1, 0.9], 1000)
     y = np.concatenate([np.r_[np.ones(100), np.zeros(900)], np.r_[np.ones(900), np.zeros(100)]])
     assert ece(y, p) < 1e-9
+
+
+def test_standardize_matches_dataset_pipeline():
+    """Inference must see exactly what training saw: preprocess -> JPEG q93 -> decode."""
+    import io
+    from retinagate.preprocess import standardize
+    rng = np.random.default_rng(0)
+    img = Image.fromarray(rng.integers(0, 255, (300, 400, 3), dtype=np.uint8))
+    buf = io.BytesIO()
+    preprocess(img).save(buf, format="JPEG", quality=93)
+    buf.seek(0)
+    expected = np.asarray(Image.open(buf).convert("RGB"))
+    assert np.array_equal(np.asarray(standardize(img)), expected)

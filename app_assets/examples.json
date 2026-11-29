@@ -1,0 +1,38 @@
+[
+ {
+  "path": "app_assets/examples/1_idrid_test_101.jpg",
+  "label": "Expert grade 4, proliferative (IDRiD)",
+  "dataset": "idrid",
+  "grade": 4
+ },
+ {
+  "path": "app_assets/examples/2_idrid_test_088.jpg",
+  "label": "Expert grade 3, severe (IDRiD)",
+  "dataset": "idrid",
+  "grade": 3
+ },
+ {
+  "path": "app_assets/examples/3_idrid_train_091.jpg",
+  "label": "Expert grade 0, no DR (IDRiD)",
+  "dataset": "idrid",
+  "grade": 0
+ },
+ {
+  "path": "app_assets/examples/4_idrid_test_043.jpg",
+  "label": "Expert grade 2, moderate (IDRiD)",
+  "dataset": "idrid",
+  "grade": 2
+ },
+ {
+  "path": "app_assets/examples/5_007-8630-605.jpg",
+  "label": "Expert: ungradable (DDR)",
+  "dataset": "ddr",
+  "grade": 5
+ },
+ {
+  "path": "app_assets/examples/6_idrid_train_288.jpg",
+  "label": "Expert grade 2, moderate (IDRiD) \u00b7 a known miss",
+  "dataset": "idrid",
+  "grade": 2
+ }
+]

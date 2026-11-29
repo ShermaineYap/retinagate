@@ -10,11 +10,15 @@ import pandas as pd
 def load(features_dir: str | Path, backbone: str, manifest: str | Path):
     man = pd.read_csv(manifest)
     man["image_id"] = man["image_id"].astype(str)
-    f = np.load(Path(features_dir) / f"{backbone}.npz", allow_pickle=False)
-    key = pd.DataFrame({"image_id": f["image_id"].astype(str), "dataset": f["dataset"],
-                        "row": np.arange(len(f["X"]))})
+    files = [Path(features_dir) / f"{backbone}.npz"]
+    files += sorted(Path(features_dir).glob(f"{backbone}__*.npz"))  # extra datasets
+    parts = [np.load(fp, allow_pickle=False) for fp in files if fp.exists()]
+    feats = np.concatenate([f["X"] for f in parts])
+    key = pd.DataFrame({"image_id": np.concatenate([f["image_id"] for f in parts]).astype(str),
+                        "dataset": np.concatenate([f["dataset"] for f in parts]).astype(str)})
+    key["row"] = np.arange(len(key))
     df = man.merge(key, on=["image_id", "dataset"], how="inner", validate="one_to_one")
-    X = f["X"][df["row"].values].astype(np.float64)
+    X = feats[df["row"].values].astype(np.float64)
     df = df.drop(columns="row").reset_index(drop=True)
     df["ungradable"] = (df["grade"] == 5).astype(int)
     df["referable"] = ((df["grade"] >= 2) & (df["grade"] <= 4)).astype(int)

@@ -5,6 +5,8 @@ dataset (train and external test) and to images uploaded in the demo app.
 """
 from __future__ import annotations
 
+import io
+
 import numpy as np
 from PIL import Image
 
@@ -41,3 +43,16 @@ def preprocess(img: Image.Image, size: int = DEFAULT_SIZE) -> Image.Image:
     """Full preprocessing used everywhere: crop -> square -> resize."""
     img = pad_to_square(crop_to_disc(img))
     return img.resize((size, size), Image.BICUBIC)
+
+
+def standardize(img: Image.Image, size: int = DEFAULT_SIZE) -> Image.Image:
+    """Exactly what every training and test image went through: preprocess, then
+    store as JPEG quality 93 (scripts/download_preprocess.py), then decode.
+
+    The JPEG step matters: the model's score moves noticeably without it
+    (see results/ROBUSTNESS.md), so inference reproduces it.
+    """
+    buf = io.BytesIO()
+    preprocess(img, size).save(buf, format="JPEG", quality=93)
+    buf.seek(0)
+    return Image.open(buf).convert("RGB")

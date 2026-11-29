@@ -14,7 +14,7 @@ from PIL import Image
 from .backbones import SPECS, Backbone
 from .model import ScreeningModel
 from .policy import Thresholds, decide
-from .preprocess import preprocess
+from .preprocess import standardize
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -25,7 +25,7 @@ class Screener:
         self.backbone = Backbone(SPECS[self.model.backbone])
 
     def __call__(self, img: Image.Image) -> dict:
-        pre = preprocess(img)
+        pre = standardize(img)
         x = self.backbone.to_tensor([pre])
         tokens = self.backbone.tokens(x)[0].numpy().astype(np.float64)   # (N,D)
         feat = tokens.mean(0, keepdims=True)
