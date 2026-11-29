@@ -100,3 +100,8 @@ def test_standardize_matches_dataset_pipeline():
     buf.seek(0)
     expected = np.asarray(Image.open(buf).convert("RGB"))
     assert np.array_equal(np.asarray(standardize(img)), expected)
+
+
+def test_v2_training_pool_never_includes_eyepacs():
+    src = (Path(__file__).resolve().parents[1] / "scripts" / "train_v2.py").read_text()
+    assert 'df.dataset.isin(["ddr", "aptos", "idrid"])' in src

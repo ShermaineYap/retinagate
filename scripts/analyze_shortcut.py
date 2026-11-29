@@ -32,6 +32,8 @@ def series(df):
 def main():
     M = ScreeningModel.load(ROOT / "models" / "retinagate.json")
     df, X = data.load(ROOT / "features", M.backbone, ROOT / "data" / "manifest.csv")
+    orig = df.dataset.isin(["ddr", "aptos", "idrid"]).values  # analysis predates EyePACS
+    df, X = df[orig].reset_index(drop=True), X[orig]
     df["source"] = series(df)
     df["p"] = M.p_referable(X)
     L = ["# Why DDR validation overstated DDR test (post-hoc, exploratory)", "",

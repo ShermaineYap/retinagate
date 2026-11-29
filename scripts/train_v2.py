@@ -34,7 +34,10 @@ def main():
     v1 = ScreeningModel.load(V1)
     df, X = data.load(ROOT / "features", v1.backbone, ROOT / "data" / "manifest.csv")
     df["source"] = source(df)
-    keep = (df.grade != 5) & ~((df.source == "ddr_ts") & df.split.isin(["train", "valid"]))
+    # Development pool only. EyePACS (the v2 test set) must never enter training, even if
+    # its features exist on disk when this script is re-run.
+    keep = df.dataset.isin(["ddr", "aptos", "idrid"]) & (df.grade != 5) \
+        & ~((df.source == "ddr_ts") & df.split.isin(["train", "valid"]))
     df, X = df[keep.values].reset_index(drop=True), X[keep.values]
     strata = df.source + "_" + df.referable.astype(str)
     idx_tr, idx_va = train_test_split(np.arange(len(df)), test_size=0.2, random_state=0,
