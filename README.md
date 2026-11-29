@@ -58,6 +58,7 @@ photo ─► crop to retinal disc, square, 448 px, JPEG q93 ─► frozen ConvNe
 2. `v1 test results, post-hoc shortcut analysis, and v2 protocol`: v2 protocol written before any v2 test data.
 3. `Freeze v2 per PROTOCOL_V2.md (before downloading the EyePACS test set)`.
 4. EyePACS downloaded and scored once.
+5. A clean-clone reproduction check then found that re-running `make v2` *after* EyePACS was on disk would have pulled EyePACS into v2's training pool. The committed v2 was trained before EyePACS existed and is unaffected; the script now excludes EyePACS explicitly, and a clean clone reproduces every committed model and table exactly.
 
 ## Evaluation data
 
