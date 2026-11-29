@@ -63,7 +63,7 @@ def main():
     # Can a linear probe tell the sources apart?
     m = df.grade != 5
     probe = make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=3000))
-    acc = cross_val_score(probe, X[m.values], df.source[m].values, cv=5).mean()
+    acc = cross_val_score(probe, X[m.values], np.asarray(df.source[m].tolist()), cv=5).mean()
     L += ["", "## 3. The image series is trivially recognisable", "",
           f"A linear probe on the same frozen features identifies the image source "
           f"(DDR `007-`, DDR timestamped, APTOS, IDRiD) with **{100*acc:.1f}%** 5-fold "
