@@ -27,7 +27,8 @@ class Screener:
     def __call__(self, img: Image.Image) -> dict:
         pre = standardize(img)
         x = self.backbone.to_tensor([pre])
-        tokens = self.backbone.tokens(x)[0].numpy().astype(np.float64)   # (N,D)
+        device = next(self.backbone.parameters()).device
+        tokens = self.backbone.tokens(x.to(device))[0].float().cpu().numpy().astype(np.float64)  # (N,D)
         feat = tokens.mean(0, keepdims=True)
         m = self.model
         p_ung = float(m.p_ungradable(feat)[0])

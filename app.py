@@ -16,14 +16,18 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from retinagate.inference import Screener, overlay  # noqa: E402
 
-try:  # Hugging Face ZeroGPU hosting requires a spaces.GPU-decorated entry point.
+try:  # Hugging Face ZeroGPU hosting: inference runs inside a GPU-decorated function.
     import spaces
-    on_zerogpu = spaces.GPU(duration=20)
-except ImportError:  # running locally: plain function
+    on_zerogpu = spaces.GPU(duration=10)
+    ZEROGPU = True
+except ImportError:  # running locally: plain function on CPU
     def on_zerogpu(fn):
         return fn
+    ZEROGPU = False
 
 screener = Screener(ROOT / "models" / "retinagate_v2.json")
+if ZEROGPU:
+    screener.backbone.to("cuda")
 METRICS_V2 = json.loads((ROOT / "results" / "metrics_v2.json").read_text())
 REPO_URL = os.environ.get("REPO_URL", "https://github.com/ShermaineYap/retinagate")
 
@@ -84,7 +88,7 @@ def screen(img: Image.Image | None):
       <div class='nums'>
         <span>P(referable DR) <b>{"not graded" if r['decision'] == "retake" else f"{r['p_referable']:.2f}"}</b></span>
         <span>P(ungradable) <b>{r['p_ungradable']:.2f}</b></span>
-        <span>{time.time()-t0:.1f} s on CPU</span>
+        <span>{time.time()-t0:.1f} s</span>
       </div>
       <div class='rule'>Rule: retake if P(ungradable) ≥ {th['gate']:.3f} ·
         clear if P(referable) &lt; {th['t_lo']:.2f} · refer if ≥ {th['t_hi']:.2f} ·
@@ -123,6 +127,10 @@ with gr.Blocks(title="RetinaGate") as demo:
             "Do not use for clinical decisions. Photos you upload are processed in memory "
             "and not stored.</div>")
     with gr.Tab("Screen a photo"):
+        # Outputs are created first (unrendered) so the examples can target them.
+        card = gr.HTML(render=False)
+        pre = gr.Image(label="Model input", height=260, render=False)
+        heat = gr.Image(label="Score map (red = towards refer)", height=260, render=False)
         with gr.Row():
             with gr.Column(scale=1):
                 inp = gr.Image(type="pil", label="Fundus photo", height=340)
@@ -130,18 +138,19 @@ with gr.Blocks(title="RetinaGate") as demo:
                 gr.Examples([[str(ROOT / e["path"])] for e in EXAMPLES], inputs=[inp],
                             label="Held-out examples (expert grade in each caption), "
                                   "including one known miss",
-                            example_labels=[e["label"] for e in EXAMPLES])
+                            example_labels=[e["label"] for e in EXAMPLES],
+                            fn=screen, outputs=[card, pre, heat], run_on_click=True,
+                            cache_examples="lazy" if ZEROGPU else False)
             with gr.Column(scale=1):
-                card = gr.HTML()
+                card.render()
                 with gr.Row():
-                    pre = gr.Image(label="Model input", height=260)
-                    heat = gr.Image(label="Score map (red = towards refer)", height=260)
+                    pre.render()
+                    heat.render()
                 gr.Markdown("The map is an exact decomposition, not a post-hoc estimate: the "
                             "model's score is the average of one score per image region, and "
                             "each region is coloured by its own score. It shows what drove "
                             "this model, not where disease is.")
         btn.click(screen, inp, [card, pre, heat])
-        inp.change(screen, inp, [card, pre, heat])
     with gr.Tab("How well does it work?"):
         gr.Image(str(ROOT / "results" / "figures" / "summary_auroc.png"), show_label=False)
         gr.Markdown(SUMMARY_MD)
