@@ -107,7 +107,8 @@ CSS = """
 .nums{display:flex;gap:22px;flex-wrap:wrap;font-size:.95rem;margin-bottom:10px}
 .rule{font-size:.82rem;opacity:.75;margin-bottom:8px}
 .ext{font-size:.9rem;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.09)}
-.banner{padding:10px 14px;border-radius:10px;background:#fff4d6;color:#5c4400;font-size:.9rem}
+.banner{padding:10px 14px;border-radius:10px;background:#fff4d6;font-size:.9rem}
+.banner, .banner *{color:#5c4400 !important}
 .hdr{display:flex;gap:16px;align-items:center;margin:4px 0 6px}
 .hdr img{width:58px;height:58px;border-radius:14px}
 .hdr .name{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
