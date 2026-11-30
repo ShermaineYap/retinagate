@@ -43,6 +43,18 @@ SUMMARY_MD = _summary_md()
 LOGO_B64 = base64.b64encode((ROOT / "brand" / "favicon.png").read_bytes()).decode()
 EXAMPLES = json.loads((ROOT / "app_assets" / "examples.json").read_text())
 
+def _not_graded_image() -> Image.Image:
+    """Placeholder score map for 'retake' (a real image, so example caching works)."""
+    from PIL import ImageDraw
+    im = Image.new("RGB", (448, 448), (38, 44, 52))
+    d = ImageDraw.Draw(im)
+    d.text((224, 214), "Photo not graded", fill=(200, 205, 210), anchor="mm")
+    d.text((224, 238), "no score map", fill=(150, 155, 160), anchor="mm")
+    return im
+
+
+NOT_GRADED = _not_graded_image()
+
 CARDS = {
     "refer": ("Refer to an eye specialist", "#b3261e",
               "Signs consistent with referable diabetic retinopathy (moderate or worse)."),
@@ -95,7 +107,7 @@ def screen(img: Image.Image | None):
         otherwise human grader. Thresholds frozen on validation data.</div>
       <div class='ext'>{external_rate(r['decision'])}</div>
     </div>"""
-    heat = None if r["decision"] == "retake" else overlay(r["preprocessed"], r["contribution_map"])
+    heat = NOT_GRADED if r["decision"] == "retake" else overlay(r["preprocessed"], r["contribution_map"])
     return html, r["preprocessed"], heat
 
 
