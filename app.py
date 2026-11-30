@@ -140,7 +140,7 @@ with gr.Blocks(title="RetinaGate") as demo:
                                   "including one known miss",
                             example_labels=[e["label"] for e in EXAMPLES],
                             fn=screen, outputs=[card, pre, heat], run_on_click=True,
-                            cache_examples="lazy" if ZEROGPU else False)
+                            cache_examples=ZEROGPU, cache_mode="lazy")
             with gr.Column(scale=1):
                 card.render()
                 with gr.Row():
