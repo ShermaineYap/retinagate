@@ -16,6 +16,13 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from retinagate.inference import Screener, overlay  # noqa: E402
 
+try:  # Hugging Face ZeroGPU hosting requires a spaces.GPU-decorated entry point.
+    import spaces
+    on_zerogpu = spaces.GPU(duration=20)
+except ImportError:  # running locally: plain function
+    def on_zerogpu(fn):
+        return fn
+
 screener = Screener(ROOT / "models" / "retinagate_v2.json")
 METRICS_V2 = json.loads((ROOT / "results" / "metrics_v2.json").read_text())
 REPO_URL = os.environ.get("REPO_URL", "https://github.com/ShermaineYap/retinagate")
@@ -62,6 +69,7 @@ def external_rate(decision: str) -> str:
             f"<b>{pct:.1f}%</b> of them {label}.")
 
 
+@on_zerogpu
 def screen(img: Image.Image | None):
     if img is None:
         return "<div class='card'>Upload a fundus photo or pick an example.</div>", None, None
