@@ -9,7 +9,7 @@ One colour fundus photo in, one of four answers out: **Refer**, **No referable r
 > Research prototype for the *AI for Medicine* student hackathon (Devpost, 2026). **Not a medical device.** Do not use for clinical decisions.
 
 - Live demo: https://huggingface.co/spaces/Shermaine526/retinagate
-- Video: {{VIDEO_URL}}
+- Video (2:18): https://youtu.be/Ca_lPgUgCBU
 - One-page results: [`results/SUMMARY.md`](results/SUMMARY.md)
 
 ## Why
