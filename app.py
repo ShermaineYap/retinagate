@@ -18,7 +18,7 @@ from retinagate.inference import Screener, overlay  # noqa: E402
 
 screener = Screener(ROOT / "models" / "retinagate_v2.json")
 METRICS_V2 = json.loads((ROOT / "results" / "metrics_v2.json").read_text())
-REPO_URL = os.environ.get("REPO_URL", "https://github.com/OWNER/retinagate")
+REPO_URL = os.environ.get("REPO_URL", "https://github.com/ShermaineYap/retinagate")
 
 
 def _summary_md() -> str:
